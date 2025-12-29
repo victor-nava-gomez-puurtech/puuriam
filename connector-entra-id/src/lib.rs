@@ -3,6 +3,31 @@ use serde::{Deserialize, Serialize};
 use anyhow::anyhow;
 
 #[derive(Serialize, Deserialize)]
+struct UserInput {
+    username: String,
+    first_name: String,
+    last_name: String,
+    email: String,
+}
+
+#[derive(Serialize, Deserialize)]
+struct EntraIdPayload {
+    accountEnabled: bool,
+    displayName: String,
+    mailNickname: String,
+    passwordProfile: PasswordProfile,
+    userPrincipalName: String,
+}
+
+#[derive(Serialize, Deserialize)]
+struct PasswordProfile {
+    forceChangePasswordNextSignIn: bool,
+    password: String,
+}
+
+
+
+#[derive(Serialize, Deserialize)]
 struct User {
     username: String, // Maps to userPrincipalName
     #[serde(rename = "firstName")]
