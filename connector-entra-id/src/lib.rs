@@ -62,6 +62,15 @@ struct GraphResponse {
 
 #[plugin_fn]
 pub fn provision_user(input: String) -> FnResult<String> {
+
+    let api_token = config.get("api_token")
+        .ok_or_else(|| WithReturnCode::new(anyhow!("Missing api_token in config"), 5))?
+        .to_string();
+
+    let tenant_id = config.get("tenant_id")
+        .ok_or_else(|| WithReturnCode::new(anyhow!("Missing tenant_id in config"), 6))?
+        .to_string();
+
     // 1. Parsear el input JSON
     let user: User = serde_json::from_str(&input)
         .map_err(|e| WithReturnCode::new(e.into(), 1))?;
@@ -89,8 +98,9 @@ pub fn provision_user(input: String) -> FnResult<String> {
     let req = HttpRequest::new("https://graph.microsoft.com/v1.0/users")
         .with_method("POST")
         .with_header("Content-Type", "application/json")
-        .with_header("Authorization", "Bearer MOCK_TOKEN_XYZ"); // Simulación de token
-
+        .with_header("Authorization", format!("Bearer {}", api_token))
+        .with_body(serde_json::to_string(&graph_payload)?); 
+        
     // 4. Ejecutar la request
     let res = http::request(&req, Some(request_body))
         .map_err(|e| WithReturnCode::new(e.into(), 3))?;
